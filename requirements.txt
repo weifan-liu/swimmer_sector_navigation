@@ -1,0 +1,6 @@
+numpy
+scipy
+gymnasium
+torch>=2.4
+stable-baselines3>=2.4,<3
+numba
