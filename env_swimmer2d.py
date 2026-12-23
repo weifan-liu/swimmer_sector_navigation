@@ -35,8 +35,8 @@ class Swimmer2DEnv(gym.Env):
                  params: Optional[Swimmer2DParams] = None,
                  success_radius: float = 0.3,
                  phase_shift: float = 0.0,
-                 random_init_direction: bool = False,  # 新增：随机 s_sign
-                 random_init_heading: bool = False,  # 新增：随机整体朝向
+                 random_init_direction: bool = False,  
+                 random_init_heading: bool = False,  
                  init_heading: Optional[float] = None,
                  length_log=None,
                  length_stage: str = "episode",
@@ -44,8 +44,8 @@ class Swimmer2DEnv(gym.Env):
                  observation_node_count=None
                  ):
         # default_params = Swimmer2DParams(
-        #     S_T=2e4,  # 增加张力刚度
-        #     S_C=1e3,  # 增加弯曲刚度
+        #     S_T=2e4,  
+        #     S_C=1e3,  
         #     dt=1e-4,
         # )
         super().__init__()
@@ -309,40 +309,40 @@ class Swimmer2DEnv(gym.Env):
                     "length_stats": self._finish_length_episode("bad_transition")}
             return obs, -100.0, True, False, info
 
-        # 奖励函数
+        # Reward
         dist = float(np.linalg.norm(center - self.target))
-        progress = self.last_dist - dist  # 距离变近多少
+        progress = self.last_dist - dist  
 
-        # 1) 距离进展奖励：靠近更奖励，远离惩罚
+        # 1) Reward on distance 
         scale_fwd = 80.0
         scale_bwd = 40.0
         base = scale_fwd * progress if progress > 0 else -scale_bwd * abs(progress)
 
-        # 2) 方向奖励：这一小步是否朝向目标
+        # 2) Reward on direction
         eps = 1e-8
-        delta = center - self.last_center  # 本步位移方向
-        goal_vec = self.target - self.last_center  # 从上一步指向目标的方向
+        delta = center - self.last_center  
+        goal_vec = self.target - self.last_center  
 
         nd = float(np.linalg.norm(delta))
         ng = float(np.linalg.norm(goal_vec))
 
-        # 如果两个向量都不是零，就算它们夹角的余弦值
+        
         if nd > 1e-6 and ng > 1e-6:
             cos_sim = float(np.dot(delta, goal_vec) / (nd * ng + eps))  # [-1, 1]
-            dir_reward = 0.5 * cos_sim  # 方向奖励权重
+            dir_reward = 0.5 * cos_sim  # direction reward
         else:
             dir_reward = 0.0
 
-        # 3) 临近目标额外奖励
+        # 3) Reward for getting close to the target
         target_reward = 5.0 * (1.0 - dist) if dist < 1.0 else 0.0
 
         reward = base + dir_reward + target_reward
 
-        # 更新缓存
+        
         self.last_dist = dist
         self.last_center = center.copy()
 
-        # 成功与终止
+        # Success and termination
         # success = (abs(center[0] - self.target[0]) < 0.2) and (abs(center[1] - self.target[1]) < 0.2)
         success = dist < self.success_radius
         terminated = success

@@ -95,3 +95,6 @@ Use trusted checkpoint files when loading full Stable-Baselines3 models.
 
 The vendored `fastkan.py` retains its original copyright notice. Its Apache
 2.0 license is included in `LICENSE-FastKAN`.
+
+The filament mechanics `filament_mechanics.py` is adapted from the Regularized Stokeslet 
+implementation from https://github.com/muddin21/RegularizedStokeslet.

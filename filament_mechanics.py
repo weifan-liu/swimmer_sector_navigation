@@ -1,4 +1,5 @@
 """Initial filament geometry and discrete elastic forces."""
+"""The following code is adapted from the Regularized Stokeslet Code from https://github.com/muddin21/RegularizedStokeslet"""
 
 import numpy as np
 

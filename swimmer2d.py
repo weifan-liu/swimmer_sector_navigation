@@ -12,15 +12,15 @@ from swimmer_adaptive import (
 
 @dataclass
 class Swimmer2DParams:
-    S_T: float = 75.0      # 切向刚度
-    S_C: float = 0.05      # 法向刚度
-    L: float = 1.0         # 总长度
-    Amp: float = 0.08       # 曲率振幅
-    sigma: float = 8*np.pi # 曲率频率
-    s_sign: int = 1        # 波方向
-    N: int = 21            # 离散点数
-    dt: float = 1e-4       # 时间步长
-    T: float = 0.3         # 总仿真时间
+    S_T: float = 75.0      
+    S_C: float = 0.05      
+    L: float = 1.0         
+    Amp: float = 0.08       
+    sigma: float = 8*np.pi 
+    s_sign: int = 1        
+    N: int = 21            
+    dt: float = 1e-4       
+    T: float = 0.3         
     alpha: float = 0.0
     eta: float = 1.0
     decision_duration: float | None = 0.5
@@ -61,7 +61,7 @@ class Swimmer2DSimulator:
         self.t = 0.0
 
     def reset(self, Amp0=None, sigma0=None, s_sign=None,alpha0=None):
-        # 1) 确定本次重置使用的参数：None -> 默认；否则用传入值
+        
         self.Amp = float(self.p.Amp if Amp0 is None else Amp0)
         self.sigma = float(self.p.sigma if sigma0 is None else sigma0)
         s_raw = self.p.s_sign if s_sign is None else s_sign
@@ -71,7 +71,7 @@ class Swimmer2DSimulator:
         else:
             self.alpha = float(self.p.alpha)
 
-        # 2) x(s) 由 solve_ivp 得到，y(s)=Amp*sin(lam*s)
+       
         lam = 2 * np.pi / self.p.L
         sol = solve_ivp(
             initial_axial_derivative, [0, self.p.L], [0.0], t_eval=self.s, args=(lam, self.Amp)
@@ -80,7 +80,7 @@ class Swimmer2DSimulator:
         self.X[0, :] = sol.y[0]  # x(s)
         self.X[1, :] = self.Amp * np.sin(lam * self.s)  # y(s)
 
-        # 3) 重置时间
+        
         self.t = 0.0
 
         # c = self.center()
@@ -92,7 +92,7 @@ class Swimmer2DSimulator:
         return np.mean(self.X, axis=1)
 
     def rotate(self, theta: float):
-        """绕当前中心旋转整条微泳体，保持中心不变"""
+        """rotate the swimmer"""
         c = self.center().reshape(2, 1)
         R = np.array([[np.cos(theta), -np.sin(theta)],
                       [np.sin(theta), np.cos(theta)]], dtype=float)
